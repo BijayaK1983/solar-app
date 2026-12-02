@@ -38,4 +38,4 @@ python3 test_crew_codes.py
 screen), and the database unreachable (clear message).
 `app_under_test.html` is generated on each run and can be deleted.
 
-`test_work_management.py` checks the pipeline board (drag/move, rollback, WO on drop), follow-up reminders, material reservation and shortages, the installation calendar and double-booking warnings, the WhatsApp/Telegram job sheet, and the full backup download.
+`test_task_assignment.py` checks the installation calendar, the double-booking, material and payment warnings on the assignment form, and the WhatsApp/Telegram job sheet.

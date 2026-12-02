@@ -70,7 +70,7 @@
   nav.tabs button .ico{font-size:16px;width:20px;text-align:center;}
   nav.tabs button:hover{background:rgba(255,255,255,0.07);color:#fff;}
   nav.tabs button.active{background:var(--orange);color:#fff;font-weight:600;}
-  .main{flex:1;padding:28px 34px;max-width:1300px;min-width:0;}
+  .main{flex:1;padding:28px 34px;max-width:1300px;}
   .page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:12px;flex-wrap:wrap;}
   .page-header h1{font-size:22px;margin:0 0 4px 0;}
   .page-header p{margin:0;color:var(--muted);font-size:13px;}
@@ -241,24 +241,6 @@
   .view-switch button{border:none;background:none;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--text);}
   .view-switch button.active{background:var(--navy);color:#fff;font-weight:600;}
 
-  /* ---------- Pipeline board (Kanban) ---------- */
-  .board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start;}
-  .board-col{flex:0 0 240px;background:#eef2f5;border-radius:10px;padding:10px;min-height:120px;border-top:4px solid #ccc;}
-  .board-col.drag-over{background:#e1ecf5;outline:2px dashed var(--blue);}
-  .board-col h4{margin:0 0 8px 0;font-size:12.5px;display:flex;justify-content:space-between;gap:6px;}
-  .board-col h4 .cnt{background:#fff;border-radius:10px;padding:0 8px;font-size:11.5px;color:var(--muted);}
-  .board-col .col-sub{font-size:11px;color:var(--muted);margin:-4px 0 8px;}
-  .bcard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin-bottom:8px;cursor:grab;font-size:12.5px;}
-  .bcard:active{cursor:grabbing;}
-  .bcard.dragging{opacity:.4;}
-  .bcard .bname{font-weight:600;font-size:13px;}
-  .bcard .bmeta{color:var(--muted);font-size:11.5px;margin-top:2px;}
-  .bcard .btags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
-  .bcard select{margin-top:7px;width:100%;font-size:11.5px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;color:var(--muted);}
-  .badge.stuck{background:#fbe7e7;color:var(--red);}
-  .badge.mat-ok{background:#e3f7ea;color:var(--green);}
-  .badge.mat-short{background:#fff3e0;color:var(--orange-dark);}
-
   /* ---------- Installation calendar ---------- */
   .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
@@ -279,8 +261,6 @@
   .notice.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
   .send-text{width:100%;min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;padding:10px;border:1px solid var(--border);border-radius:8px;}
   @media(max-width:850px){
-    .grid.stats{grid-template-columns:1fr 1fr;}
-    .grid.two{grid-template-columns:1fr;}
     .cal-day{min-height:60px;}
   }
 </style>
@@ -349,7 +329,6 @@
         </div>
       </div>
       <div class="grid stats" id="statCards"></div>
-      <div class="grid stats" id="statCardsMonth"></div>
       <div class="grid two">
         <div class="card">
           <h2>Customers by Stage</h2>
@@ -358,17 +337,6 @@
         <div class="card">
           <h2>Needs Attention</h2>
           <ul class="timeline" id="attentionList"></ul>
-        </div>
-      </div>
-      <div class="grid two" style="margin-top:16px;">
-        <div class="card">
-          <h2>Upcoming Installations (next 7 days)</h2>
-          <ul class="timeline" id="upcomingList"></ul>
-        </div>
-        <div class="card">
-          <h2>Material Needed for Approved Jobs</h2>
-          <div class="hint" style="margin:-8px 0 10px;">Bill of Materials for every approved job not yet installed, compared with stock.</div>
-          <div id="materialNeeds"></div>
         </div>
       </div>
     </section>
@@ -380,22 +348,9 @@
           <h1>Customer Pipeline</h1>
           <p>Lead → Documents → Application → Approval → Work Order → Payment → Installation → Inspection → Grid Connected</p>
         </div>
-        <div style="display:flex;gap:10px;align-items:center;">
-          <div class="view-switch" id="pipelineViewSwitch">
-            <button data-view="table" onclick="setPipelineView('table')">☰ Table</button>
-            <button data-view="board" onclick="setPipelineView('board')">▦ Board</button>
-          </div>
-          <button class="btn" onclick="openCustomerModal()">+ Add Customer</button>
-        </div>
+        <button class="btn" onclick="openCustomerModal()">+ Add Customer</button>
       </div>
-      <div id="pipelineBoardWrap" style="display:none;">
-        <div class="toolbar">
-          <input class="search" id="boardSearch" placeholder="Search by name, city or number..." oninput="renderBoard()">
-          <div class="hint">Drag a card to another column to move the customer to that stage. On a phone, use the “Move to” list on the card.</div>
-        </div>
-        <div class="board" id="pipelineBoard"></div>
-      </div>
-      <div class="grid" id="pipelineTableWrap" style="grid-template-columns:1fr 230px;align-items:start;">
+      <div class="grid" style="grid-template-columns:1fr 230px;align-items:start;">
         <div class="card">
           <div class="toolbar">
             <input class="search" id="custSearch" placeholder="Search by name or city..." oninput="renderPipeline()">
@@ -530,7 +485,7 @@
           </select>
         </div>
         <table>
-          <thead><tr><th>Item</th><th>Category</th><th>In Stock</th><th title="Needed by approved jobs not yet installed (from the Bill of Materials)">Reserved</th><th title="In stock minus reserved">Free</th><th>Reorder Level</th><th>Unit Cost</th><th>Supplier</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Item</th><th>Category</th><th>In Stock</th><th>Reorder Level</th><th>Unit Cost</th><th>Supplier</th><th>Status</th><th></th></tr></thead>
           <tbody id="invBody"></tbody>
         </table>
         <div class="empty" id="invEmpty" style="display:none;">No inventory items yet.</div>
@@ -608,12 +563,6 @@
         <div id="bomEditor"></div>
         <button class="btn" onclick="saveBOM()">Save Bill of Materials</button>
         <div class="hint" id="bomSaved" style="display:none;color:var(--green);margin-top:8px;">Saved.</div>
-      </div>
-      <div class="card" style="max-width:640px;margin-top:16px;">
-        <h2>Backup</h2>
-        <p class="hint" style="margin-top:-6px;margin-bottom:12px;">Downloads a copy of all SolarOps data (customers, teams, assignments, inventory and its history, crew, payroll, settings) to this device. Keep it somewhere safe; it changes nothing in the database.</p>
-        <button class="btn secondary" id="backupBtn" onclick="downloadBackup()">⬇ Download Full Backup</button>
-        <div class="hint" id="backupStatus" style="margin-top:8px;"></div>
       </div>
       <div class="card" style="max-width:480px;margin-top:16px;">
         <h2>This Device</h2>
@@ -1004,7 +953,6 @@ function renderEverything(){
   renderInventory();
   renderCrew();
   renderPayroll();
-  applyPipelineView();
   applyAssignView();
 }
 
@@ -1423,7 +1371,7 @@ function renderPipeline(){
       <td><span class="badge ${prioClass}" style="cursor:pointer" onclick="cyclePriority(${c.id})" title="Click to change">${prio}</span></td>
       <td>
         <div class="progress-track">${dots}</div>
-        <div class="progress-label">${STAGES[c.stageIndex].label}${stageAgeBadge(c)}</div>
+        <div class="progress-label">${STAGES[c.stageIndex].label}</div>
       </td>
       <td>${installationCellHtml(c)}</td>
       <td style="white-space:nowrap;">
@@ -1438,7 +1386,6 @@ function renderPipeline(){
   }).join('');
   document.getElementById('custEmpty').style.display = rows.length? 'none':'block';
   renderLegend();
-  if(pipelineView==='board') renderBoard();
 }
 function installationCellHtml(c){
   const a = assignmentForCustomer(c.id);
@@ -1612,7 +1559,7 @@ async function saveAssignment(){
     a = assignments[assignments.length-1];
   }
   assignFormCustomerId = null;
-  renderAssignments(); renderTeams(); renderPipeline(); renderDashboard(); renderInventory();
+  renderAssignments(); renderTeams(); renderPipeline(); renderDashboard();
   resetAssignForm();
   if(isNew && a && confirm('Assignment saved. Send the job sheet to the team now?')) openSendJob(a.id);
 }
@@ -1806,7 +1753,6 @@ function openInventoryHistory(id){
   document.getElementById('invHistoryOverlay').classList.add('open');
 }
 function renderInventory(){
-  const plan = materialPlan();
   const body = document.getElementById('invBody');
   const search = (document.getElementById('invSearch')?.value||'').toLowerCase();
   const catFilter = document.getElementById('invCategoryFilter')?.value || '';
@@ -1835,8 +1781,6 @@ function renderInventory(){
         <span class="${low?'low-flag':''}">${i.stock}</span>
         <button class="icon-btn" onclick="adjustStock(${i.id},1)" style="color:var(--green)">+</button>
       </td>
-      <td>${plan.need[i.id] ? plan.need[i.id] : '<span style="color:var(--muted);">0</span>'}</td>
-      <td>${(()=>{ const free = i.stock-(plan.need[i.id]||0); return free<0 ? `<span class="low-flag" title="Approved jobs need ${-free} more than you have">${free}</span>` : free; })()}</td>
       <td>${i.reorder}</td>
       <td>${fmtMoney(i.cost)}</td>
       <td>${i.supplier || '<span style="color:var(--muted);">—</span>'}${i.supplierPhone?`<div style="color:var(--muted);font-size:11px;">${i.supplierPhone}</div>`:''}</td>
@@ -2206,31 +2150,21 @@ function renderDashboard(){
   }).join('');
 
   const attention = [];
-  const stuckList = customers.map(c=>({c, s:stuckInfo(c)})).filter(x=>x.s).sort((a,b)=>b.s.days-a.s.days);
-  stuckList.forEach(({c,s})=>attention.push(`<li><span class="tdot" style="background:var(--red)"></span><span><strong>${esc(c.name)}</strong> — ${s.days} days at “${esc(STAGES[c.stageIndex].label)}”: ${esc(s.msg)}</span></li>`));
-  const plan = materialPlan();
-  const shortJobs = plan.jobs.filter(c=>plan.perCustomer[c.id].shortages.length);
-  if(shortJobs.length) attention.push(`<li><span class="tdot" style="background:var(--orange)"></span><span><strong>${shortJobs.length} approved job(s)</strong> are short of material — see “Material Needed” below</span></li>`);
   customers.filter(c=>(c.priority||'Medium')==='High' && c.stageIndex>=6 && c.stageIndex<8 && !assignmentForCustomer(c.id))
     .forEach(c=>attention.push(`<li><span class="tdot" style="background:var(--red)"></span><span><strong>${c.name}</strong> — High priority, ready for installation but no team assigned</span></li>`));
-  customers.filter(c=>c.stageIndex===4 && !stuckInfo(c)).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — application submitted, awaiting approval</span></li>`));
-  customers.filter(c=>c.stageIndex===6 && !stuckInfo(c)).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — work order ready, awaiting payment</span></li>`));
-  customers.filter(c=>c.stageIndex===9 && !stuckInfo(c)).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — inspection requested, follow up with electricity dept.</span></li>`));
+  customers.filter(c=>c.stageIndex===4).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — application submitted, awaiting approval</span></li>`));
+  customers.filter(c=>c.stageIndex===6).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — work order ready, awaiting payment</span></li>`));
+  customers.filter(c=>c.stageIndex===9).forEach(c=>attention.push(`<li><span class="tdot"></span><span><strong>${c.name}</strong> — inspection requested, follow up with electricity dept.</span></li>`));
   inventory.filter(i=>i.stock<=i.reorder).forEach(i=>attention.push(`<li><span class="tdot" style="background:var(--red)"></span><span><strong>${i.name}</strong> — low stock (${i.stock} left)</span></li>`));
   document.getElementById('attentionList').innerHTML = attention.length? attention.join('') : '<li class="empty">Nothing needs attention right now.</li>';
-  renderDashboardExtras(plan, stuckList.length);
 }
 
 /* =====================================================================
-   Work-management additions (ideas taken from monday.com):
-   - Board (Kanban) view of the pipeline with drag-and-drop between stages
-   - Follow-up reminders when a customer sits in one stage too long
-   - Material planning: approved jobs reserve their Bill of Materials
+   Task Assignment additions:
    - Calendar view of installations, with team double-booking warnings
+   - Warnings on the assignment form (double-booking, material short, unpaid)
    - Job sheet sent to the crew on WhatsApp / Telegram
-   - Full data backup download
-   None of this needs a database change: it only reads and writes the
-   existing columns.
+   No database change: only existing columns are read.
    ===================================================================== */
 function esc(s){
   return String(s ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -2238,56 +2172,14 @@ function esc(s){
 function lsGet(key, fallback){ try { return localStorage.getItem(key) || fallback; } catch(e){ return fallback; } }
 function lsSet(key, value){ try { localStorage.setItem(key, value); } catch(e){} }
 function stageIdx(key){ return STAGES.findIndex(s=>s.key===key); }
-function daysBetween(a, b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000); }
 function localDateStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function openCustomerById(id){
-  const c = customers.find(x=>x.id===id);
-  if(c) openCustomerModal(JSON.parse(JSON.stringify(c)));
-}
-function prioClassOf(p){ return p==='High' ? 'low' : (p==='Low' ? 'ok' : 'pending'); }
-
-/* ---------- Follow-up reminders ----------
-   If a customer has been at a stage for at least `days`, they show up as
-   "follow-up due" (red ⏱ badge, Needs Attention list). The clock starts on the
-   date recorded for the current stage. */
-const STAGE_FOLLOWUP = {
-  lead:       {days:3,  msg:'call back and send a price quote'},
-  quoted:     {days:5,  msg:'follow up on the price quote'},
-  agreed:     {days:7,  msg:'collect the documents'},
-  docs:       {days:3,  msg:'submit the application on the portal'},
-  applied:    {days:21, msg:'check the approval status on the portal'},
-  approved:   {days:3,  msg:'create the work order'},
-  workorder:  {days:7,  msg:'collect the payment'},
-  paid:       {days:7,  msg:'assign a team and schedule the installation'},
-  installed:  {days:3,  msg:'request the inspection'},
-  inspection: {days:14, msg:'follow up with the electricity dept. for grid connection'}
-};
-function daysInStage(c){
-  const d = c.stageDates && c.stageDates[STAGES[c.stageIndex]?.key];
-  if(!d) return null;
-  return Math.max(0, daysBetween(d, todayStr()));
-}
-function stuckInfo(c){
-  const key = STAGES[c.stageIndex]?.key;
-  const rule = STAGE_FOLLOWUP[key];
-  const days = daysInStage(c);
-  if(!rule || days===null || days < rule.days) return null;
-  if(key==='paid' && assignmentForCustomer(c.id)) return null; // already scheduled
-  return { days, msg:rule.msg };
-}
-function stageAgeBadge(c){
-  const s = stuckInfo(c);
-  if(s) return ` <span class="badge stuck" title="Follow-up due: ${esc(s.msg)}">⏱ ${s.days}d</span>`;
-  const d = daysInStage(c);
-  return d===null ? '' : ` <span style="color:var(--muted);">· ${d}d</span>`;
-}
-
 /* ---------- Material planning ----------
    Every customer from "Application Approved" up to (not including)
    "Installation Completed", whose stock has not been deducted yet, reserves the
    Bill of Materials for their category. Stock is handed out in installation
    order: scheduled date first, then priority, then approval date — so the
-   earliest jobs get the panels first and later ones show as short. */
+   earliest jobs get the panels first and later ones show as short.
+   Used only for the material warning on the assignment form; nothing is written. */
 function materialJobs(){
   const approvedIdx = stageIdx('approved'), installedIdx = stageIdx('installed');
   return customers.filter(c=>{
@@ -2327,130 +2219,6 @@ function materialPlan(){
   return { jobs, need, perCustomer };
 }
 function shortageText(shortages){ return shortages.map(s=>`${s.qty} × ${s.item.name}`).join(', '); }
-
-/* ---------- Pipeline board (Kanban) ---------- */
-let pipelineView = lsGet('solarops_pipeline_view', 'table');
-function setPipelineView(view){ pipelineView = view; lsSet('solarops_pipeline_view', view); applyPipelineView(); }
-function applyPipelineView(){
-  const board = pipelineView==='board';
-  document.getElementById('pipelineBoardWrap').style.display = board ? 'block' : 'none';
-  document.getElementById('pipelineTableWrap').style.display = board ? 'none' : 'grid';
-  document.querySelectorAll('#pipelineViewSwitch button').forEach(b=>b.classList.toggle('active', b.dataset.view===pipelineView));
-  if(board) renderBoard();
-}
-function renderBoard(){
-  const el = document.getElementById('pipelineBoard');
-  if(!el) return;
-  const search = (document.getElementById('boardSearch')?.value||'').toLowerCase();
-  const plan = materialPlan();
-  const list = customers.filter(c=>`${c.name} ${c.city} ${c.phone} ${c.appNo} ${c.workOrderNo}`.toLowerCase().includes(search));
-  el.innerHTML = STAGES.map((s,i)=>{
-    const cards = list.filter(c=>c.stageIndex===i).sort((a,b)=>{
-      const pr = (PRIORITY_RANK[a.priority]??1) - (PRIORITY_RANK[b.priority]??1);
-      return pr || (daysInStage(b)??-1) - (daysInStage(a)??-1);
-    });
-    const value = cards.reduce((t,c)=>t+(Number(c.price)||0), 0);
-    return `<div class="board-col" data-stage="${i}" style="border-top-color:${STAGE_COLORS[i]};"
-        ondragover="boardDragOver(event)" ondragleave="boardDragLeave(event)" ondrop="boardDrop(event,${i})">
-      <h4><span>${i+1}. ${esc(s.label)}</span><span class="cnt">${cards.length}</span></h4>
-      <div class="col-sub">${cards.length ? fmtMoney(value) : '&nbsp;'}</div>
-      ${cards.map(c=>boardCardHtml(c, plan)).join('') || '<div class="hint" style="text-align:center;padding:10px 0;">Drop here</div>'}
-    </div>`;
-  }).join('');
-}
-function boardCardHtml(c, plan){
-  const prio = c.priority || 'Medium';
-  const stuck = stuckInfo(c);
-  const days = daysInStage(c);
-  const a = assignmentForCustomer(c.id);
-  const t = a ? teamById(a.teamId) : null;
-  const tags = [`<span class="badge ${prioClassOf(prio)}">${esc(prio)}</span>`, `<span class="badge s1">${esc(c.category)}</span>`];
-  if(stuck) tags.push(`<span class="badge stuck" title="Follow-up due: ${esc(stuck.msg)}">⏱ ${stuck.days}d</span>`);
-  else if(days!==null) tags.push(`<span class="badge" style="background:#f1f4f6;color:var(--muted);" title="Days at this stage">${days}d</span>`);
-  const mp = plan.perCustomer[c.id];
-  if(mp && mp.hasBOM){
-    tags.push(mp.shortages.length
-      ? `<span class="badge mat-short" title="Short: ${esc(shortageText(mp.shortages))}">⚠ Material short</span>`
-      : `<span class="badge mat-ok" title="Bill of Materials reserved from stock">✓ Material</span>`);
-  }
-  const moveOpts = STAGES.map((s,i)=> i===c.stageIndex ? '' : `<option value="${i}">${i+1}. ${esc(s.label)}</option>`).join('');
-  const numbers = [c.appNo, c.workOrderNo].filter(Boolean).join(' · ');
-  return `<div class="bcard" draggable="true" data-id="${c.id}" ondragstart="boardDragStart(event,${c.id})" ondragend="boardDragEnd(event)">
-    <div class="bname" style="cursor:pointer;" onclick="openCustomerById(${c.id})" title="Open customer">${esc(c.name)}</div>
-    <div class="bmeta">${esc(c.city||'—')} · ${fmtMoney(c.price)}</div>
-    ${numbers ? `<div class="bmeta">${esc(numbers)}</div>` : ''}
-    ${t ? `<div class="bmeta">🧑‍🔧 ${esc(t.name)}${a.date ? ' · '+esc(a.date) : ''} · ${esc(a.status)}</div>` : ''}
-    ${stuck ? `<div class="bmeta" style="color:var(--red);">Next: ${esc(stuck.msg)}</div>` : ''}
-    <div class="btags">${tags.join('')}</div>
-    <select aria-label="Move to stage" onchange="if(this.value!=='')moveCustomerToStage(${c.id}, Number(this.value))">
-      <option value="" selected>Move to…</option>${moveOpts}
-    </select>
-  </div>`;
-}
-let boardDragId = null;
-function boardDragStart(e, id){
-  boardDragId = id;
-  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(id)); } catch(_){}
-  e.currentTarget.classList.add('dragging');
-}
-function boardDragEnd(e){
-  e.currentTarget.classList.remove('dragging');
-  document.querySelectorAll('.board-col.drag-over').forEach(x=>x.classList.remove('drag-over'));
-}
-function boardDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
-function boardDragLeave(e){ if(!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drag-over'); }
-function boardDrop(e, idx){
-  e.preventDefault();
-  e.currentTarget.classList.remove('drag-over');
-  let id = boardDragId;
-  if(!id){ try { id = Number(e.dataTransfer.getData('text/plain')); } catch(_){} }
-  boardDragId = null;
-  if(id) moveCustomerToStage(id, idx);
-}
-/* Moves a customer to any stage (board drag or "Move to" list). Writes to the
-   database first and rolls back on failure. Moving to "Work Order Created"
-   without a work order number runs the normal Create WO flow instead. */
-let stageMoveBusy = false;
-async function moveCustomerToStage(id, idx){
-  const c = customers.find(x=>x.id===id);
-  if(!c || c.stageIndex===idx || stageMoveBusy){ renderBoard(); return; }
-  if(idx===WORKORDER_STAGE_INDEX && c.stageIndex < idx && !(c.workOrderNo||'').trim()){
-    await createWorkOrder(id);
-    renderBoard();
-    return;
-  }
-  if(idx < c.stageIndex && !confirm(`Move ${c.name} back to “${STAGES[idx].label}”? Dates already recorded stay in the timeline.`)){
-    renderBoard(); return;
-  }
-  const prevStage = c.stageIndex, prevDates = { ...c.stageDates };
-  c.stageIndex = idx;
-  const key = STAGES[idx].key;
-  if(!c.stageDates[key]) c.stageDates = { ...c.stageDates, [key]: todayStr() };
-  stageMoveBusy = true;
-  let error = null;
-  try {
-    ({ error } = await withAuthRetry(()=>sb.from('customers')
-      .update({ stage_index:c.stageIndex, stage_dates:c.stageDates, ...deviceStamp() }).eq('id', id)));
-  } catch(e){ error = { message: (e && e.message) || String(e) }; }
-  stageMoveBusy = false;
-  if(error){
-    c.stageIndex = prevStage; c.stageDates = prevDates;
-    alert('Could not move the customer: '+error.message);
-  }
-  renderPipeline(); renderDashboard(); renderInventory(); populateAssignCustomerSelect();
-  if(!error && idx > prevStage) afterStageMove(c);
-}
-/* Simple "when stage changes, then…" automations. */
-function afterStageMove(c){
-  const key = STAGES[c.stageIndex].key;
-  if(key==='approved'){
-    const mp = materialPlan().perCustomer[c.id];
-    if(mp && mp.shortages.length) alert(`${c.name} is approved. Material is short for this job: ${shortageText(mp.shortages)}.\nReorder from the Inventory tab.`);
-  }
-  if(key==='paid' && !assignmentForCustomer(c.id)){
-    if(confirm(`Payment received from ${c.name}. Assign a team and installation date now?`)) goAssign(c.id);
-  }
-}
 
 /* ---------- Assignment form checks ---------- */
 function renderAssignChecks(){
@@ -2611,110 +2379,6 @@ async function copySendText(){
   try { await navigator.clipboard.writeText(box.value); }
   catch(e){ box.select(); try { document.execCommand('copy'); } catch(_){} }
   document.getElementById('sendCopied').style.display = 'block';
-}
-
-/* ---------- Dashboard extras ---------- */
-function renderDashboardExtras(plan, followUps){
-  const month = todayStr().slice(0,7);
-  const kw = c=>parseInt(c.category, 10) || 0;
-  const installed = customers.filter(c=>(c.stageDates.installed||'').startsWith(month));
-  const connected = customers.filter(c=>(c.stageDates.connected||'').startsWith(month));
-  const agreedIdx = stageIdx('agreed'), paidIdx = stageIdx('paid');
-  const unpaid = customers.filter(c=>c.stageIndex>=agreedIdx && c.stageIndex<paidIdx);
-  const durations = customers.filter(c=>c.stageIndex===STAGES.length-1 && c.stageDates.lead && c.stageDates.connected)
-    .map(c=>daysBetween(c.stageDates.lead, c.stageDates.connected)).filter(d=>d>=0);
-  const avg = durations.length ? Math.round(durations.reduce((a,b)=>a+b,0)/durations.length) : null;
-  document.getElementById('statCardsMonth').innerHTML = `
-    <div class="card stat-card">
-      <div class="label">Installed This Month</div>
-      <div class="value">${installed.length}</div>
-      <div class="sub">${installed.reduce((s,c)=>s+kw(c),0)} kW · ${connected.length} grid-connected</div>
-    </div>
-    <div class="card stat-card">
-      <div class="label">Agreed, Not Yet Paid</div>
-      <div class="value">${fmtMoney(unpaid.reduce((s,c)=>s+(Number(c.price)||0),0))}</div>
-      <div class="sub">${unpaid.length} customer(s) from agreement to payment</div>
-    </div>
-    <div class="card stat-card">
-      <div class="label">Follow-ups Due</div>
-      <div class="value" style="color:${followUps ? 'var(--red)' : 'var(--text)'}">${followUps}</div>
-      <div class="sub">Customers waiting too long at one stage</div>
-    </div>
-    <div class="card stat-card">
-      <div class="label">Avg. Lead → Grid</div>
-      <div class="value">${avg===null ? '—' : avg+' days'}</div>
-      <div class="sub">${durations.length ? `Across ${durations.length} connected customer(s)` : 'No grid-connected customers with dates yet'}</div>
-    </div>`;
-
-  const today = todayStr();
-  const upcoming = assignments.filter(a=>a.date && a.status!=='Completed' && a.date>=today && daysBetween(today, a.date)<=7)
-    .sort((a,b)=>a.date.localeCompare(b.date));
-  const overdue = assignments.filter(a=>a.date && a.status!=='Completed' && a.date<today);
-  const item = (a, late)=>{
-    const c = customers.find(x=>x.id===a.customerId), t = teamById(a.teamId);
-    const mp = c && plan.perCustomer[c.id];
-    const mat = mp && mp.hasBOM ? (mp.shortages.length ? ` <span class="badge mat-short" title="${esc(shortageText(mp.shortages))}">⚠ Material short</span>` : ' <span class="badge mat-ok">✓ Material</span>') : '';
-    return `<li><span class="tdot" style="${late ? 'background:var(--red)' : ''}"></span><span><strong>${esc(c ? c.name : 'Unknown')}</strong> — ${esc(t ? t.name : 'no team')}, ${esc(a.date)}${late ? ' <span class="badge stuck">overdue</span>' : ''} <span class="badge ${a.status==='In Progress' ? 'pending' : 's1'}">${esc(a.status)}</span>${mat}
-      <button class="icon-btn" style="color:var(--blue)" title="Send job sheet" onclick="openSendJob(${a.id})">📲</button></span></li>`;
-  };
-  document.getElementById('upcomingList').innerHTML = (overdue.map(a=>item(a, true)).join('') + upcoming.map(a=>item(a, false)).join(''))
-    || '<li class="empty">No installations scheduled in the next 7 days.</li>';
-
-  const el = document.getElementById('materialNeeds');
-  const ids = Object.keys(plan.need).map(Number);
-  const noBom = plan.jobs.filter(c=>!plan.perCustomer[c.id].hasBOM);
-  let html = '';
-  if(!plan.jobs.length){
-    html = '<div class="empty">No approved jobs waiting for installation.</div>';
-  } else if(!ids.length){
-    html = `<div class="empty">${plan.jobs.length} approved job(s) waiting. Set a Bill of Materials in Settings to see what they need.</div>`;
-  } else {
-    html = `<table><thead><tr><th>Item</th><th>Needed</th><th>In Stock</th><th>Short</th><th></th></tr></thead><tbody>` +
-      ids.map(id=>{
-        const it = inventoryById(id); const needQty = plan.need[id]; const short = Math.max(0, needQty - it.stock);
-        return `<tr><td>${esc(it.name)}</td><td>${needQty}</td><td>${it.stock}</td>
-          <td>${short ? `<span class="low-flag">${short}</span>` : '<span class="badge ok">OK</span>'}</td>
-          <td>${short ? (it.onOrderQty ? `<span class="badge pending">On order: ${it.onOrderQty}</span>` : `<button class="btn small secondary" onclick="reorderItem(${it.id})">Reorder</button>`) : ''}</td></tr>`;
-      }).join('') + '</tbody></table>';
-    html += `<div class="hint" style="margin-top:8px;">${plan.jobs.length} approved job(s) waiting for installation.</div>`;
-  }
-  if(noBom.length && ids.length) html += `<div class="hint" style="color:var(--orange-dark);">No Bill of Materials for: ${esc([...new Set(noBom.map(c=>c.category))].join(', '))}. Add it in Settings.</div>`;
-  el.innerHTML = html;
-}
-
-/* ---------- Full data backup (download to this device) ---------- */
-const BACKUP_TABLES = ['customers','teams','assignments','inventory','inventory_movements','crew','payroll_records','app_settings'];
-async function fetchAllRows(table){
-  const page = 1000, rows = [];
-  for(let from=0; ; from+=page){
-    const { data, error } = await sb.from(table).select('*').order('id').range(from, from+page-1);
-    if(error) throw new Error(`${table}: ${error.message}`);
-    rows.push(...(data||[]));
-    if(!data || data.length < page) return rows;
-  }
-}
-async function downloadBackup(){
-  const btn = document.getElementById('backupBtn');
-  const status = document.getElementById('backupStatus');
-  btn.disabled = true; status.style.color = 'var(--muted)'; status.textContent = 'Downloading all data…';
-  try {
-    const out = { app:'SolarOps', format:1, exported_at:new Date().toISOString(), exported_by_device:getDeviceName(), tables:{} };
-    for(const t of BACKUP_TABLES) out.tables[t] = await fetchAllRows(t);
-    const name = `solarops-backup-${todayStr()}.json`;
-    const blob = new Blob([JSON.stringify(out, null, 2)], { type:'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob); link.download = name;
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(()=>URL.revokeObjectURL(link.href), 10000);
-    status.style.color = 'var(--green)';
-    status.textContent = `Saved ${name}: ` + BACKUP_TABLES.map(t=>`${out.tables[t].length} ${t.replace(/_/g,' ')}`).join(', ') + '.';
-  } catch(e){
-    console.error('backup failed', e);
-    status.style.color = 'var(--red)';
-    status.textContent = 'Backup failed: '+(e && e.message ? e.message : e)+'. Check the internet connection and try again.';
-  } finally {
-    btn.disabled = false;
-  }
 }
 
 /* ---------- PWA install (offline support) ---------- */
