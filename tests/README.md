@@ -37,3 +37,5 @@ python3 test_crew_codes.py
 (falls back to a second download site), both blocked (clear message instead of a frozen
 screen), and the database unreachable (clear message).
 `app_under_test.html` is generated on each run and can be deleted.
+
+`test_task_assignment.py` checks the installation calendar, the double-booking, material and payment warnings on the assignment form, and the WhatsApp/Telegram job sheet.

@@ -150,6 +150,14 @@ The `<script>` block is organized top-to-bottom as:
   two fields, and logs the movement. There's no history of past orders beyond what shows up
   in the movement log.
 
+## Task Assignment features
+
+Near the end of the script, in the `/* Task Assignment additions */` block. None of these need a database change: they only read existing columns.
+
+- *Calendar*: switch with `setAssignView('list'|'calendar')`. The choice is remembered per browser. A red outline means the same team has two jobs on the same day.
+- *Form warnings*: `renderAssignChecks()` warns when the team is already booked that day, when material is short and when payment isn't recorded yet. For material, `materialPlan()` reserves each category's Bill of Materials for approved jobs that aren't installed yet. It gives stock out by scheduled date first, then priority, then approval date. It only reads; the real deduction still happens in `applyBOMForCategory()`.
+- *Job sheet*: `openSendJob()` writes a message with the customer, a map link and the materials. It then opens WhatsApp (`wa.me`) or a Telegram share. The page stores no bot token.
+
 ## Local development
 
 ```bash
